@@ -7,6 +7,8 @@ from application_management.serializers import JobApplicationSerializer,JobAppli
 from job_management.models import Job
 
 from application_management.models import JobApplication
+
+from accounts.permissions import IsJobApplicationOwner,IsRecruiter
 # Create your views here.
 
 
@@ -30,7 +32,7 @@ class JobApplicationRetrieveView(RetrieveAPIView):
     
     authentication_classes = [authentication.TokenAuthentication]
     
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsJobApplicationOwner]
     
     serializer_class = JobApplicationSerializer
     
@@ -52,7 +54,8 @@ class JobApplicationListView(ListAPIView):
 
 class JobApplicationReviewView(UpdateAPIView,RetrieveAPIView):
     authentication_classes = [authentication.TokenAuthentication]
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsRecruiter]
     serializer_class = JobApplicationReviewSerializer
     
-    queryset = JobApplication.objects.all()
+    def get_queryset(self):
+        return JobApplication.objects.filter(job__recruiter=self.request.user)
