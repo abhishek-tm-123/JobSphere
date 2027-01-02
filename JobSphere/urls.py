@@ -21,7 +21,7 @@ from accounts.views import RecruiterSignupView,RecruiterProfileRetrieveUpdateVie
 
 from job_management.views import JobCreateView,JobListView,JobRetrieveView,JobUpdateDeleteView
 
-from application_management.views import JobApplicationCreateView
+from application_management.views import JobApplicationCreateView,JobApplicationReviewView,JobApplicationRetrieveView,JobApplicationListView
 
 from rest_framework.authtoken.views import ObtainAuthToken
 
@@ -42,4 +42,9 @@ urlpatterns = [
     path('jobseeker/profile/',JobSeekerProfileRetriveUpdateView.as_view()),
     #application
     path('job/<int:job_id>/apply/',JobApplicationCreateView.as_view()),
+    path('applications/',JobApplicationListView.as_view()),
+    path('application/<int:pk>/review/',JobApplicationReviewView.as_view()),
+    path('application/<int:pk>/',JobApplicationRetrieveView.as_view()),
+    
+    
 ]

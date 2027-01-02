@@ -2,6 +2,11 @@ from django.db import models
 from accounts.models import User
 from job_management.models import Job
 
+from django.db.models.signals import post_save
+
+from django.core.mail import send_mail
+
+from JobSphere import settings
 
 class JobApplication(models.Model):
 
@@ -56,3 +61,20 @@ class JobApplication(models.Model):
 
     def __str__(self):
         return f"{self.applicant} - {self.job}"
+    
+    
+def sent_application_status(sender,instance,created,**kwargs):
+    
+    if created :
+        return
+    
+    if instance.status in ["rejected","selected"]:
+        send_mail(
+            subject="Application Status Update",
+            message=f"Your application status is now {instance.status}.",
+            from_email=settings.EMAIL_HOST_USER,
+            recipient_list=[instance.applicant.email],
+            fail_silently=False
+        )
+        
+post_save.connect(sent_application_status,sender=JobApplication)

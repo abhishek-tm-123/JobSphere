@@ -28,3 +28,11 @@ class JobApplicationSerializer(serializers.ModelSerializer):
             validated_data["resume"] = user.jobseeker_profile.resume
         
         return super().create(validated_data)    
+    
+    
+class JobApplicationReviewSerializer(serializers.ModelSerializer):
+    
+    class Meta:
+        model = JobApplication
+        fields = "__all__"
+        read_only_fields = ["id","job","applicant","resume","cover_letter","applied_at","updated_at"]
