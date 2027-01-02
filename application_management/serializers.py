@@ -1,3 +1,5 @@
+from datetime import timezone
+
 from rest_framework import serializers
 
 from application_management.models import JobApplication
@@ -18,6 +20,13 @@ class JobApplicationSerializer(serializers.ModelSerializer):
         if not profile_resume and not application_resume:
             raise serializers.ValidationError({
                 "resume":"Please upload a resume to apply for this job ."
+            })
+            
+        job = attrs.get("job")
+        
+        if job.application_deadline > timezone.now().date():
+            raise serializers.ValidationError({
+                {"job": "Application deadline has passed. You cannot apply for this job."}
             })
         return attrs
     
